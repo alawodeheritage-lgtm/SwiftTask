@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  /* Branding Colors */
+  --color-primary: #003527;
+  /* Deep Emerald */
+  --color-primary-container: #064e3b;
+  --color-secondary: #904d00;
+  /* Gold */
+  --color-secondary-container: #fe932c;
+
+  /* Surface Architecture */
+  --color-surface: #f8f9fa;
+  --color-surface-container-low: #f3f4f5;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-surface: #191c1d;
+  --color-on-surface-variant: #404944;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-sans;
+  }
+}
+
+.luxury-blur {
+  backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.8);
+}

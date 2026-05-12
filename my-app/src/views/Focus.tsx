@@ -23,6 +23,7 @@ const FocusView: React.FC<FocusViewProps> = ({ activeTask, dark, notificationsEn
   const [sessionGoal, setSessionGoal] = useState("");
   const [currentTimerMax, setCurrentTimerMax] = useState(modes.focus);
   const [history, setHistory] = useState<any[]>([]);
+  const [hasStarted, setHasStarted] = useState(false);
 
   const hours = Math.floor(dailyMinutes / 60);
   const mins = dailyMinutes % 60;
@@ -142,6 +143,7 @@ const FocusView: React.FC<FocusViewProps> = ({ activeTask, dark, notificationsEn
     setSeconds(modes[mode]);
     setCurrentTimerMax(modes[mode]);
     setIsActive(false);
+    setHasStarted(false);
   }, [mode]);
 
   const handleTune = () => {
@@ -164,7 +166,8 @@ const FocusView: React.FC<FocusViewProps> = ({ activeTask, dark, notificationsEn
   };
 
   const rawProgress = ((currentTimerMax - seconds) / currentTimerMax) * 100;
-  const progress = seconds === currentTimerMax ? 0 : Math.max(0, Math.min(100, rawProgress));
+  // Fix: If seconds is greater than or equal to max, progress is ALWAYS 0
+  const progress = seconds >= currentTimerMax ? 0 : Math.max(0, Math.min(100, rawProgress));
 
   return (
     <div className={`min-h-screen pb-48 font-['Inter'] transition-colors duration-500 ${dark ? "bg-[#0f172a] text-white" : "bg-[#f7f9fb] text-[#4b41e1]"}`}>
@@ -186,25 +189,52 @@ const FocusView: React.FC<FocusViewProps> = ({ activeTask, dark, notificationsEn
 
         <div className="relative w-80 h-80 flex items-center justify-center mb-10">
           <svg className="w-full h-full transform -rotate-90 absolute" viewBox="0 0 320 320">
-            <circle cx="160" cy="160" r="140" stroke={dark ? "#1e293b" : "#f2f4f6"} strokeWidth="10" fill="transparent" />
-            <circle cx="160" cy="160" r="140" stroke="#4b41e1" strokeWidth="10" fill="transparent" strokeDasharray="880"
-              style={{ strokeDashoffset: 880 - (880 * progress) / 100, transition: 'stroke-dashoffset 1s linear' }} strokeLinecap="round" />
+            {/* Background Circle (The grey/dark track) */}
+            <circle
+              cx="160"
+              cy="160"
+              r="140"
+              stroke={dark ? "#1e293b" : "#f2f4f6"}
+              strokeWidth="10"
+              fill="transparent"
+            />
+            {/* Progress Circle (The blue line) */}
+            <circle
+              cx="160"
+              cy="160"
+              r="140"
+              stroke="#4b41e1"
+              strokeWidth="10"
+              fill="transparent"
+              strokeDasharray="880"
+              strokeLinecap="round"
+              style={{
+                /* FORCE HIDDEN IF:
+                   1. not active
+                   2. OR progress is 0
+                */
+                strokeDashoffset: (!isActive || Math.round(progress) <= 0) ? 880 : 880 - (880 * progress) / 100,
+                transition: isActive ? 'stroke-dashoffset 1s linear' : 'none'
+              }}
+            />
           </svg>
           <div className="flex flex-col items-center z-10">
             <span className="text-7xl font-['Manrope'] font-black tracking-tighter">{formatTime(seconds)}</span>
-            <p className="text-[#767586] text-[10px] font-black uppercase tracking-[0.3em] mt-2">{isActive ? "Stay locked in 🚀" : "Ready for work?"}</p>
+            <p className="text-[#767586] text-[10px] font-black uppercase tracking-[0.3em] mt-2">
+              {isActive ? "Stay locked in 🚀" : "Ready for work?"}
+            </p>
           </div>
         </div>
 
         <p className="text-sm font-medium text-[#767586] mb-10">
-          {isActive ? "Focus session running..." : "Paused"} • {Math.round(progress)}%
+          {hasStarted ? `${isActive ? "Focus session running..." : "Paused"} • ${Math.round(progress)}%` : "Ready to start"}
         </p>
 
         <div className="flex items-center justify-center gap-2.5 w-full max-w-[380px] mb-16">
-          <button onClick={() => { setIsActive(false); setSeconds(modes[mode]); }} className="h-11 px-6 rounded-xl bg-[#0891b2] text-white flex items-center justify-center transition-all active:scale-95 shadow-md">
+          <button onClick={() => { setIsActive(false); setSeconds(modes[mode]); setCurrentTimerMax(modes[mode]); setHasStarted(false); }} className="h-11 px-6 rounded-xl bg-[#0891b2] text-white flex items-center justify-center transition-all active:scale-95 shadow-md">
             <span className="material-symbols-outlined">reset</span>
           </button>
-          <button onClick={() => setIsActive(!isActive)} className={`flex-1 h-11 flex items-center justify-center rounded-xl transition-all active:scale-95 ${isActive ? 'bg-[#fff5f5] text-[#c53030]' : 'bg-[#4b41e1] text-white shadow-xl shadow-[#4b41e1]/20'}`}>
+          <button onClick={() => { setIsActive(!isActive); if (!isActive) setHasStarted(true); }} className={`flex-1 h-11 flex items-center justify-center rounded-xl transition-all active:scale-95 ${isActive ? 'bg-[#fff5f5] text-[#c53030]' : 'bg-[#4b41e1] text-white shadow-xl shadow-[#4b41e1]/20'}`}>
             <span className="font-['Manrope'] font-black text-[11px] uppercase tracking-[0.25em]">{isActive ? 'Pause' : 'Start Session'}</span>
           </button>
           <button onClick={handleTune} className="w-14 h-11 rounded-xl bg-[#fef3c7] text-[#92400e] flex items-center justify-center transition-all active:scale-95 shadow-md">

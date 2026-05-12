@@ -9,7 +9,7 @@ interface FocusViewProps {
 }
 
 const modes = {
-  focus: 10,
+  focus: 1500,
   shortBreak: 300,
   longBreak: 900,
 };

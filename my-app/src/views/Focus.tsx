@@ -210,10 +210,10 @@ const FocusView: React.FC<FocusViewProps> = ({ activeTask, dark, notificationsEn
               strokeLinecap="round"
               style={{
                 /* FORCE HIDDEN IF:
-                   1. not active
+                   1. not started
                    2. OR progress is 0
                 */
-                strokeDashoffset: (!isActive || Math.round(progress) <= 0) ? 880 : 880 - (880 * progress) / 100,
+                strokeDashoffset: (!hasStarted || Math.round(progress) <= 0) ? 880 : 880 - (880 * progress) / 100,
                 transition: isActive ? 'stroke-dashoffset 1s linear' : 'none'
               }}
             />
